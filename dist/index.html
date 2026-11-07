@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="2027 环勃朗峰 TMB 精华徒步 13 天攻略：每日路线、爬升、住宿直订、交通、预算、签证与机票。">
+  <meta name="theme-color" content="#102821">
+  <title>环勃朗峰 2027｜13 天精华徒步攻略</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynhZwUcA5F/BB2hT0MZfl7scRZ4M=" crossorigin="">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <a class="brand" href="#overview" aria-label="返回顶部">
+      <span class="brand-mark">TMB</span>
+      <span>环勃朗峰 · 2027</span>
+    </a>
+    <nav class="top-actions" aria-label="快捷操作">
+      <button class="ghost-button" id="copyLink" type="button">复制链接</button>
+      <button class="solid-button" id="printGuide" type="button">打印 / 存 PDF</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="overview">
+      <div class="hero-copy">
+        <p class="eyebrow">FRANCE · SWITZERLAND · ITALY</p>
+        <h1>用 13 天，走进<br><em>勃朗峰的三面。</em></h1>
+        <p class="hero-lead">2027 年 7 月 11–23 日。从霞慕尼出发，精选白湖、巴尔姆垭口、大费雷垭口、塞涅垭口与邦诺姆双垭口；在交通接驳和恢复日之间，完成约 85 km 的 TMB 精华线。</p>
+        <div class="hero-actions">
+          <button class="solid-button jump-tab" data-tab="itinerary" type="button">打开每日行程</button>
+          <a class="ghost-button" href="assets/tmb-original-guide.docx" download>下载 Word 原稿</a>
+          <a class="text-link" href="assets/tmb-route-overview.png" download>下载路线总览图 ↓</a>
+        </div>
+        <dl class="hero-stats" aria-label="行程概览">
+          <div><dt>13</dt><dd>天</dd></div>
+          <div><dt>≈85</dt><dd>徒步 km</dd></div>
+          <div><dt>≈4,500</dt><dd>累计爬升 m</dd></div>
+          <div><dt>3</dt><dd>国</dd></div>
+        </dl>
+      </div>
+      <figure class="hero-visual">
+        <img src="assets/tmb-route-overview.png" alt="环勃朗峰 13 天路线总览图，红色为法国段、绿色为瑞士段、橙色为意大利段">
+        <figcaption><span>参考路线总览</span><strong>每天的红线与起终点请看交互地图</strong></figcaption>
+      </figure>
+    </section>
+
+    <section class="alert-strip" aria-label="重要更新">
+      <span class="alert-dot"></span>
+      <p><strong>2027 关键更新：</strong>Refuge de la Croix du Bonhomme 因工程关闭至 2029 年；D10 必须一口气越过双垭口，不可把关闭山屋当作补给或住宿点。2027 夏季公交与缆车完整时刻尚未全部发布。</p>
+      <span class="verified">核对于 2026-11-07</span>
+    </section>
+
+    <nav class="tab-nav" aria-label="攻略栏目" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="itinerary" id="tab-itinerary" data-tab="itinerary">每日行程</button>
+      <button role="tab" aria-selected="false" aria-controls="stays" id="tab-stays" data-tab="stays" tabindex="-1">住宿直订</button>
+      <button role="tab" aria-selected="false" aria-controls="transport" id="tab-transport" data-tab="transport" tabindex="-1">交通</button>
+      <button role="tab" aria-selected="false" aria-controls="money" id="tab-money" data-tab="money" tabindex="-1">预算与换汇</button>
+      <button role="tab" aria-selected="false" aria-controls="visa" id="tab-visa" data-tab="visa" tabindex="-1">签证</button>
+      <button role="tab" aria-selected="false" aria-controls="flights" id="tab-flights" data-tab="flights" tabindex="-1">机票</button>
+      <button role="tab" aria-selected="false" aria-controls="safety" id="tab-safety" data-tab="safety" tabindex="-1">装备与安全</button>
+    </nav>
+
+    <section class="tab-panel active" id="itinerary" role="tabpanel" aria-labelledby="tab-itinerary">
+      <div class="section-intro">
+        <div>
+          <p class="eyebrow">DAY BY DAY</p>
+          <h2>每天走到哪里，一眼看懂</h2>
+          <p>点击任意一天，地图会以红线显示徒步段，并标出红色起点与终点；蓝色虚线为火车、公交或接驳，不可替代 GPX 导航。</p>
+        </div>
+        <div class="mode-switch" role="group" aria-label="路线版本">
+          <button class="active" data-mode="classic" type="button"><strong>精华版</strong><span>≈85 km</span></button>
+          <button data-mode="relaxed" type="button"><strong>轻松版</strong><span>≈70 km</span></button>
+        </div>
+      </div>
+
+      <div class="itinerary-layout">
+        <aside class="map-shell" aria-label="每日路线地图">
+          <div class="map-toolbar">
+            <div>
+              <span class="map-day" id="mapDay">D3</span>
+              <strong id="mapTitle">Flégère → Argentière</strong>
+            </div>
+            <button id="resetMap" class="map-reset" type="button">查看全程</button>
+          </div>
+          <div id="map" role="img" aria-label="交互式环勃朗峰路线地图"></div>
+          <div class="map-legend">
+            <span><i class="line-red"></i>徒步</span>
+            <span><i class="line-blue"></i>交通</span>
+            <span><i class="dot-red"></i>当日起终点</span>
+          </div>
+          <p class="map-note">地图为路线规划示意。进山前请下载官方/可靠 GPX 与离线等高线地图，并按当日封路、积雪和天气调整。</p>
+        </aside>
+        <div>
+          <div class="timeline-tools">
+            <button class="filter-chip active" data-filter="all" type="button">全部 13 天</button>
+            <button class="filter-chip" data-filter="hike" type="button">徒步日</button>
+            <button class="filter-chip" data-filter="rest" type="button">交通 / 休整</button>
+            <button class="download-csv" id="downloadCsv" type="button">下载行程 CSV ↓</button>
+          </div>
+          <div class="day-list" id="dayList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="stays" role="tabpanel" aria-labelledby="tab-stays" hidden>
+      <div class="section-intro">
+        <div>
+          <p class="eyebrow">SLEEP ALONG THE TRAIL</p>
+          <h2>先锁山屋，再订城市酒店</h2>
+          <p>每张卡片优先链接官网或 TMB 官方预订平台。7 月房源紧张，建议按下列顺序完成预订。</p>
+        </div>
+        <div class="booking-order"><span>01</span> Mottets / Nova <b>→</b> <span>02</span> 山谷住宿 <b>→</b> <span>03</span> 机票</div>
+      </div>
+      <div class="stay-grid" id="stayGrid"></div>
+      <div class="editorial-note">
+        <div><strong>别忽略两个“错位住宿”</strong><p>D4 住宿在 Col de la Forclaz（1,527 m），不是 Trient 村；D5 住宿在 Ferret，位于 La Fouly 以南。确认班次前，不要只按村名估算步行距离。</p></div>
+        <a href="https://www.montourdumontblanc.com/en/" target="_blank" rel="noopener">TMB 官方住宿平台 ↗</a>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="transport" role="tabpanel" aria-labelledby="tab-transport" hidden>
+      <div class="section-intro">
+        <div><p class="eyebrow">LINK THE VALLEYS</p><h2>把接驳当成行程的一部分</h2><p>跨三国交通要按“当日班次”而不是经验时间执行。以下链接优先使用官方页面。</p></div>
+      </div>
+      <div class="transport-flow" id="transportFlow"></div>
+      <div class="source-block">
+        <h3>你提供的交通与景点入口</h3>
+        <div class="source-links" id="sourceLinks"></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="money" role="tabpanel" aria-labelledby="tab-money" hidden>
+      <div class="section-intro">
+        <div><p class="eyebrow">MONEY PLAN</p><h2>带够现金，但别背着现金走山</h2><p>预算以 13 天、单人入住为基准；实时价格和汇率会变，表内用于锁定数量级。</p></div>
+      </div>
+      <div class="money-summary">
+        <div class="money-big"><span>建议总预算</span><strong>¥23,000–35,000</strong><small>含往返机票；单人房为主。两人分摊房费通常更低。</small></div>
+        <div class="cash-plan">
+          <div><span>欧元现金</span><strong>€250</strong><small>若 Mottets 余额需现场现金，再按确认单增加</small></div>
+          <div><span>瑞郎现金</span><strong>CHF 50</strong><small>瑞士主力用 Visa / Mastercard</small></div>
+          <div><span>银行卡</span><strong>2 张</strong><small>分开放；关闭 DCC，优先当地货币结算</small></div>
+        </div>
+      </div>
+      <div class="budget-table-wrap">
+        <table class="budget-table">
+          <thead><tr><th>项目</th><th>参考预算</th><th>怎么控制</th></tr></thead>
+          <tbody>
+            <tr><td>往返机票</td><td>¥6,000–10,000</td><td>盯住 PVG / PEK 直飞 GVA；先保留可退改方案</td></tr>
+            <tr><td>住宿 12 晚</td><td>¥9,000–14,000</td><td>城市单间 + 山屋多人间可明显降低</td></tr>
+            <tr><td>地面交通与缆车</td><td>¥2,500–4,000</td><td>南针峰、Montenvers、Flégère 是主要浮动项</td></tr>
+            <tr><td>餐食与路粮</td><td>¥3,500–5,500</td><td>半食宿日只需午餐和路粮；城市日留弹性</td></tr>
+            <tr><td>签证与服务费</td><td>约 €116.48 + 可选服务</td><td>成人申根 €90；TLS 基础服务费 €26.48，人民币金额随汇率</td></tr>
+            <tr><td>保险 / eSIM / 机动</td><td>¥1,000–2,000</td><td>保险必须覆盖高海拔徒步与可能的直升机救援</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine-print">换汇原则：不要按旧攻略固定汇率下结论；出发前 7 天看银行现钞卖出价。山屋付款方式以预订确认单为准。</p>
+    </section>
+
+    <section class="tab-panel" id="visa" role="tabpanel" aria-labelledby="tab-visa" hidden>
+      <div class="section-intro">
+        <div><p class="eyebrow">SCHENGEN VISA</p><h2>这条路线，主申法国</h2><p>法国住宿天数最多，因此以法国为主要目的地申请短期申根签证。不要为了“好出签”改报并非真实主目的地的国家。</p></div>
+        <a class="solid-button" href="https://france-visas.gouv.fr/en/web/france-visas/chine" target="_blank" rel="noopener">France-Visas 中国官方入口 ↗</a>
+      </div>
+      <div class="visa-timeline">
+        <div><span>2027.01.11 起</span><strong>最早可递交</strong><p>官方允许最早在出发前 6 个月提交。</p></div>
+        <div><span>2027.03–04</span><strong>整理材料</strong><p>先锁住宿，准备在职、流水、保险与真实行程。</p></div>
+        <div><span>2027.04–05</span><strong>建议递签</strong><p>给补材料和旺季排队留出余量。</p></div>
+        <div><span>2027.07.11</span><strong>进入申根</strong><p>随身带住宿、返程机票和保险电子版。</p></div>
+      </div>
+      <div class="checklist-grid">
+        <div><h3>核心材料</h3><ul><li>护照与旧护照、申请表、照片</li><li>覆盖全程的医疗与紧急救援保险</li><li>往返交通预订单、逐日行程和全部住宿</li><li>在职 / 准假、银行流水与资金证明</li><li>按 France-Visas 向导生成的个人清单</li></ul></div>
+        <div><h3>当前费用</h3><dl class="fee-list"><div><dt>申根短期签证</dt><dd>€90</dd></div><div><dt>TLS 基础服务费</dt><dd>€26.48</dd></div><div><dt>人民币金额</dt><dd>按付款日汇率</dd></div></dl><p>费用不代表获签；可选快递、照相、贵宾服务另计。</p></div>
+        <div><h3>最容易被忽略</h3><ul><li>护照签发未满 10 年，离境后至少再有效 3 个月</li><li>至少 2 页空白签证页</li><li>姓名拼写在机票、酒店、保险上保持一致</li><li>行程包含瑞士，但瑞士属于申根区</li></ul></div>
+      </div>
+      <p class="fine-print">签证信息以 France-Visas 和 TLScontact 生成的个性化材料清单为准；本页不是法律或获签保证。</p>
+    </section>
+
+    <section class="tab-panel" id="flights" role="tabpanel" aria-labelledby="tab-flights" hidden>
+      <div class="section-intro">
+        <div><p class="eyebrow">FLIGHT STRATEGY</p><h2>先看直飞，再决定是否多住一晚</h2><p>日内瓦机场最顺路。上海与北京均有直飞航线，但 2027 夏季最终时刻仍需以航空公司出票页为准。</p></div>
+      </div>
+      <div class="flight-grid">
+        <article class="flight-card"><span class="airport-code">PVG</span><div><p>上海浦东 → 日内瓦</p><h3>中国东方航空 MU217</h3><p>日内瓦机场已公布该航线运行至 2027 年 3 月的时刻；7 月班表待确认。目标是 7 月 11 日 08:00 前落地。</p><a href="https://www.ceair.com/" target="_blank" rel="noopener">东航官网查价 ↗</a></div><span class="airport-code muted">GVA</span></article>
+        <article class="flight-card"><span class="airport-code">PEK</span><div><p>北京首都 → 日内瓦</p><h3>中国国际航空</h3><p>2026 夏季为直飞主线，2027 搜索时按实际出发日核对班次。优先含托运行李、可退改的往返票。</p><a href="https://www.airchina.com.cn/" target="_blank" rel="noopener">国航官网查价 ↗</a></div><span class="airport-code muted">GVA</span></article>
+      </div>
+      <div class="flight-rules">
+        <div><strong>去程</strong><p>7 月 11 日落地后还要入境、接驳和游览冰海。若到达晚于 09:00，直接删掉 D1 冰海，不要硬赶末班车。</p></div>
+        <div><strong>回程</strong><p>D13 计划 12:00 左右起飞。若最终班次早于中午，把 D12 安纳西压缩并更早抵达机场酒店。</p></div>
+        <div><strong>出票顺序</strong><p>先确认 Mottets、Nova 等稀缺山屋，再买机票；或只买可免费退改的机票。</p></div>
+      </div>
+      <div class="button-row"><a class="solid-button" href="https://www.google.com/travel/flights" target="_blank" rel="noopener">Google Flights 比价 ↗</a><a class="ghost-button" href="https://www.gva.ch/en/" target="_blank" rel="noopener">日内瓦机场官方 ↗</a></div>
+    </section>
+
+    <section class="tab-panel" id="safety" role="tabpanel" aria-labelledby="tab-safety" hidden>
+      <div class="section-intro">
+        <div><p class="eyebrow">PACK SMART · WALK EARLY</p><h2>真正好用的，是轻和可靠</h2><p>7 月也可能遇到积雪、冰雹、雷暴与 0°C 附近体感。出发前 72 小时根据山口条件做最后增减。</p></div>
+      </div>
+      <div class="gear-columns">
+        <div><h3>穿在身上</h3><ul class="tick-list"><li>磨合好的防滑徒步鞋 / 越野鞋</li><li>速干底层 + 保暖中层</li><li>防风防水硬壳</li><li>遮阳帽、墨镜、SPF50+</li></ul></div>
+        <div><h3>放进背包</h3><ul class="tick-list"><li>30–40L 背包，尽量控制 8–10 kg</li><li>2L 饮水容量 + 电解质</li><li>登山杖、头灯、急救包、保温毯</li><li>充电宝、欧标转换头、小排插</li></ul></div>
+        <div><h3>按条件决定</h3><ul class="tick-list"><li>轻量冰爪：看积雪通报，不默认携带</li><li>睡袋内胆：山屋常要求</li><li>防水手套与薄羽绒：寒潮时加</li><li>净水器：长距离无稳定水源时加</li></ul></div>
+      </div>
+      <div class="safety-banner">
+        <div><span>法国 / 意大利</span><strong>112</strong></div>
+        <div><span>瑞士急救</span><strong>144</strong></div>
+        <p>报警前准备：GPS 坐标、海拔、伤情、人数、天气、回拨号码。没有明显信号时仍可尝试拨打 112，并向开阔处移动。</p>
+      </div>
+      <div class="risk-grid">
+        <article><span>01</span><h3>下午雷暴</h3><p>山口日尽量 07:00 前出发，目标 15:00 前结束。听到雷声就离开山脊、垭口和水边。</p></article>
+        <article><span>02</span><h3>高温与暴晒</h3><p>每小时主动补水和电解质；路线中“有溪流”不等于可直接饮用。</p></article>
+        <article><span>03</span><h3>离线导航</h3><p>逐日 GPX、离线底图、住宿与车站截图全部预先保存；纸质关键页装防水袋。</p></article>
+        <article><span>04</span><h3>保险范围</h3><p>确认承保 2,500 m 以上徒步、搜索救援和直升机费用；欧洲普通医疗险未必自动覆盖。</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>TMB 2027 · 精华徒步攻略</strong><p>根据用户提供的 Word、路线图与官方链接整理；距离和爬升会因住宿进出、缆车状态与实际轨迹变化。</p></div>
+    <div class="footer-links"><a href="https://www.chamoniarde.com/vos-activites/tour-du-mont-blanc" target="_blank" rel="noopener">La Chamoniarde</a><a href="https://www.montourdumontblanc.com/en/" target="_blank" rel="noopener">Mon Tour du Mont-Blanc</a><a href="https://france-visas.gouv.fr/en/web/france-visas/chine" target="_blank" rel="noopener">France-Visas</a></div>
+    <small>最后核对：2026-11-07 · 地图 © OpenStreetMap contributors</small>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
