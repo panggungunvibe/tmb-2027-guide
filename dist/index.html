@@ -180,6 +180,27 @@ h1,h2,h3{font-family:var(--font-display);text-wrap:balance;line-height:1.3;margi
 .day-transport b{white-space:nowrap;color:var(--ink)}
 .day-transport .modes{display:flex;gap:6px;flex-wrap:wrap}
 .day-transport .modes span{display:inline-block;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:1px 8px;color:var(--ink);font-weight:600}
+.day-scenery{display:flex;flex-direction:column;gap:8px}
+.day-scenery-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.day-scenery-head b{font-size:14px;color:var(--ink)}
+.day-scenery-head span{font-size:11px;color:var(--muted)}
+.day-scenery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.day-scenery-grid.single{grid-template-columns:1fr}
+.scenery-card{margin:0;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.scenery-image{display:block;overflow:hidden;aspect-ratio:16/10;background:var(--glacier)}
+.day-scenery-grid.single .scenery-card.wide .scenery-image{aspect-ratio:2.2/1}
+.scenery-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.scenery-card:hover .scenery-image img{transform:scale(1.025)}
+.scenery-card figcaption{padding:8px 10px 9px;line-height:1.35}
+.scenery-card figcaption>span{display:block;font-size:13px;font-weight:700;color:var(--ink)}
+.photo-credit{display:block;margin-top:3px;font-size:10.5px;color:var(--muted)}
+.photo-credit a{color:inherit;text-underline-offset:2px}
+@media (max-width:700px){
+  .day-scenery-head{align-items:flex-start;flex-direction:column;gap:2px}
+  .day-scenery-grid{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory;padding:1px 18px 8px 1px;margin-right:-18px;scrollbar-width:thin}
+  .scenery-card{flex:0 0 86%;scroll-snap-align:start}
+  .day-scenery-grid.single .scenery-card{flex-basis:100%}
+}
 .day-notes{display:flex;flex-direction:column;gap:8px}
 .day-notes::before{content:"当天备注";font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em}
 .checkin-step{background:color-mix(in srgb,var(--pine) 6%,var(--surface));border-radius:8px;padding:10px!important;margin-top:4px}
@@ -602,7 +623,7 @@ footer li{break-inside:avoid;margin-bottom:4px}
 
 <dialog class="source-dialog" id="sourcesDialog" aria-labelledby="sourcesTitle">
   <div class="dialog-head"><h2 id="sourcesTitle">数据来源</h2><button class="dialog-close" id="closeSources" type="button">关闭</button></div>
-  <div class="dialog-body"><p>距离和爬升优先采用 TMB 官方分段数据，其余按景区、交通和旅游局资料整理。实际 GPS 和 2027 年价格可能有出入。</p><ol id="sources"></ol></div>
+  <div class="dialog-body"><p>距离和爬升优先采用 TMB 官方分段数据，其余按景区、交通和旅游局资料整理。实际 GPS 和 2027 年价格可能有出入。</p><p>“当天风光预览”照片来自 Wikimedia Commons；每张照片下方均保留作者、许可证和原图链接，页面展示时做了适配版面的裁切。</p><ol id="sources"></ol></div>
 </dialog>
 
 <script>
@@ -911,6 +932,44 @@ const DAYS = [
   notes:[["fix",`<b>更从容的方案（原攻略）：</b>D12 下午 14:00 前后坐 FlixBus 直达日内瓦机场（最快 1 小时 05 分，€10.48 起，每天约 2 班），住 Nash Airport Hotel；酒店免费接驳 05:30 后约每 20 分钟一班，D13 坐 08:30 到 08:50 的车，5 分钟到航站楼。${A(L.nash,"Nash Airport Hotel")}`]]}
 ];
 
+/* ===================== Licensed scenery photos ===================== */
+const PHOTO_LICENSES={
+  bysa40:["CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0/"],
+  bysa30:["CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0/"],
+  by20:["CC BY 2.0","https://creativecommons.org/licenses/by/2.0/"]
+};
+const photo=(src,alt,caption,author,license,source,wide=false)=>({src,alt,caption,author,license:PHOTO_LICENSES[license][0],licenseUrl:PHOTO_LICENSES[license][1],source,wide});
+const DAY_PHOTOS={
+  1:[photo("assets/scenery/d01-mer-de-glace.jpg","从 Montenvers 俯瞰冰海与群峰","从 Montenvers 俯瞰冰海与缆车","Christian David","bysa40","https://commons.wikimedia.org/wiki/File:Panorama_of_Mer_de_Glace_from_Montenvers,_Chamonix,_Haute-Savoie.jpg",true)],
+  2:[photo("assets/scenery/d02-aiguille-du-midi.jpg","南针峰高空视角望向勃朗峰主峰群","南针峰观景台望向勃朗峰主峰群","Nicolas Sanchez","bysa30","https://commons.wikimedia.org/wiki/File:MontBlanc2c.jpg",true)],
+  3:[
+    photo("assets/scenery/d03-lac-blanc.jpg","Lac Blanc 湖面与 Aiguilles Rouges 山群","Lac Blanc 与 Aiguilles Rouges 山群","Tiia Monto","bysa30","https://commons.wikimedia.org/wiki/File:Lac_Blanc_in_Chamonix.jpg"),
+    photo("assets/scenery/d03-cheserys.jpg","Chéserys 高山湖群倒映雪峰","Chéserys 高山湖群，天气好时可拍雪峰倒影","Tiia Monto","bysa30","https://commons.wikimedia.org/wiki/File:Lacs_des_Ch%C3%A9serys.jpg")
+  ],
+  4:[photo("assets/scenery/d04-col-de-balme.jpg","Col de Balme 高山草坡与山口","法瑞边境 Col de Balme 的高山草坡与山口景观","Christophe Jacquet","bysa30","https://commons.wikimedia.org/wiki/File:Col_de_Balme.jpg")],
+  5:[photo("assets/scenery/d05-val-ferret.jpg","瑞士 Val Ferret 草谷望向 Mont Dolent","Val Ferret 河谷轻徒步会看到的草坡、雪峰与 Mont Dolent","Rémih","bysa40","https://commons.wikimedia.org/wiki/File:Mont_Dolent_%40_Val_Ferret.jpg")],
+  6:[
+    photo("assets/scenery/d06-grand-col-ferret.jpg","Grand Col Ferret 俯瞰意大利 Val Ferret","站在 Grand Col Ferret 俯瞰意大利 Val Ferret","Rémih","bysa40","https://commons.wikimedia.org/wiki/File:Val_Ferret_%40_Grand_col_Ferret.jpg"),
+    photo("assets/scenery/d06-rifugio-elena.jpg","Rifugio Elena 与 Pré de Bar 冰川山群","下山途中经过的 Rifugio Elena","Rémih","bysa40","https://commons.wikimedia.org/wiki/File:Refuge_Elena_01.jpg")
+  ],
+  7:[photo("assets/scenery/d07-courmayeur.jpg","勃朗峰群峰环抱的库马约尔","库马约尔山城全景","Tiia Monto","bysa30","https://commons.wikimedia.org/wiki/File:Courmayeur_panorama.jpg",true)],
+  8:[
+    photo("assets/scenery/d08-lac-combal.jpg","Lac Combal 湿地与勃朗峰南侧山体","Lac Combal 湿地与 Mont Blanc de Courmayeur","Rémih","bysa40","https://commons.wikimedia.org/wiki/File:Mont_Blanc_de_Courmayeur_%40_Lac_de_Combal.jpg"),
+    photo("assets/scenery/d08-col-de-la-seigne.jpg","Col de la Seigne 俯瞰 Val Veny","从 Col de la Seigne 回望整条 Val Veny","Rémih","bysa40","https://commons.wikimedia.org/wiki/File:Val_V%C3%A9ny_Col_de_la_Seigne.jpg")
+  ],
+  9:[photo("assets/scenery/d09-les-chapieux.jpg","Les Chapieux 与 Vallée des Glaciers 谷地","从高山山屋下到 Les Chapieux 时展开的牧场与谷地","Rémih","bysa40","https://commons.wikimedia.org/wiki/File:Les_Chapieux_Vall%C3%A9e_des_Glaciers.jpg")],
+  10:[
+    photo("assets/scenery/d10-croix-bonhomme.jpg","Col du Bonhomme 山口步道与雪峰","翻越 Col du Bonhomme 时的高山步道与雪峰","Rémih","bysa40","https://commons.wikimedia.org/wiki/File:Col_du_Bonhomme_01.jpg"),
+    photo("assets/scenery/d10-notre-dame.jpg","Notre-Dame-de-la-Gorge 巴洛克小教堂","长下坡后抵达森林谷地中的 Notre-Dame-de-la-Gorge","Guilhem Vellut","by20","https://commons.wikimedia.org/wiki/File:Chapelle_Notre-Dame_de_la_Gorge_%40_Val_Montjoie_%2850921666276%29.jpg")
+  ],
+  11:[photo("assets/scenery/d11-contamines.jpg","Val Montjoie 山谷与 Les Contamines 村庄","休整日看到的 Val Montjoie 山谷、草坡与群峰","Trace","bysa30","https://commons.wikimedia.org/wiki/File:Vall%C3%A9e_des_Contamines-Montjoie.jpg",true)],
+  12:[
+    photo("assets/scenery/d12-annecy-old-town.jpg","安纳西老城彩色立面与街巷","安纳西老城的彩色立面与步行街景","Tiia Monto","bysa30","https://commons.wikimedia.org/wiki/File:Annecy_-_old_town.jpg"),
+    photo("assets/scenery/d12-lake-annecy.jpg","安纳西湖与远处阿尔卑斯山脉","安纳西湖全景","MichelG","bysa30","https://commons.wikimedia.org/wiki/File:Panorama_-_Lac_d%27Annecy.jpg",true)
+  ],
+  13:[photo("assets/scenery/d13-geneva.jpg","日内瓦湖、大喷泉与城市天际线","日内瓦湖与大喷泉：返程日的城市意象（直达机场未必经过市区）","John Samuel","bysa40","https://commons.wikimedia.org/wiki/File:Jet_d%27eau%2C_Geneva.jpg")]
+};
+
 /* ===================== Map geometry ===================== */
 const W = SEGS.wp;
 const POS = {airport:[272,101],annecy:[39,386],chamonix:[195,575],lacblanc:[252,476],flegere:[292,436],argentiere:W.argentiere,
@@ -1117,6 +1176,18 @@ function transportStrip(D){
   return `<div class="day-transport"><b>今日所需交通</b><div class="modes">${(modes.length?modes:["无额外交通"]).map(x=>`<span>${x}</span>`).join("")}</div></div>`;
 }
 
+function sceneryGallery(D){
+  const photos=DAY_PHOTOS[D.d]||[];
+  if(!photos.length) return "";
+  return `<section class="day-scenery" aria-label="D${D.d} 当天风光预览">
+    <div class="day-scenery-head"><b>当天风光预览</b><span>点击看原图 · 手机可左右滑动</span></div>
+    <div class="day-scenery-grid ${photos.length===1?'single':''}">${photos.map(p=>`<figure class="scenery-card ${p.wide?'wide':''}">
+      <a class="scenery-image" href="${p.source}" target="_blank" rel="noopener" aria-label="在 Wikimedia Commons 查看原图：${p.caption}"><img src="${p.src}" alt="${p.alt}" loading="lazy" decoding="async"></a>
+      <figcaption><span>${p.caption}</span><small class="photo-credit">图：<a href="${p.source}" target="_blank" rel="noopener">${p.author}</a> · <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a> · Wikimedia Commons · 页面裁切</small></figcaption>
+    </figure>`).join("")}</div>
+  </section>`;
+}
+
 function checkinStep(D){
   if(!D.stay) return "";
   const s=STAYS[D.stay]; s.key=D.stay;
@@ -1152,6 +1223,7 @@ function renderDays(){
       <div class="dbody">
         ${D.stats?statsSign(D.stats):''}
         ${transportStrip(D)}
+        ${sceneryGallery(D)}
         ${D.profile?`<div class="profile" id="pf${D.d}" data-p='${JSON.stringify(D.profile)}'><div class="pv"></div><div class="cap">海拔剖面（按沿途关键点）。${D.src}</div></div>`:''}
         <ol class="steps">${steps}</ol>
         ${notes?`<div class="day-notes">${notes}</div>`:''}
