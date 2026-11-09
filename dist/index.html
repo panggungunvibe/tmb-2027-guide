@@ -6,9 +6,6 @@
   <meta name="description" content="2027 环勃朗峰 TMB 精华徒步 13 天攻略：每日路线、爬升、住宿直订、交通、预算、签证与机票。">
   <meta name="theme-color" content="#102821">
   <title>环勃朗峰 2027｜13 天精华徒步攻略</title>
-  <link rel="preconnect" href="https://unpkg.com">
-  <link rel="preconnect" href="https://tile.openstreetmap.org">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynhZwUcA5F/BB2hT0MZfl7scRZ4M=" crossorigin="">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -70,7 +67,7 @@
         <div>
           <p class="eyebrow">DAY BY DAY</p>
           <h2>每天走到哪里，一眼看懂</h2>
-          <p>点击任意一天，地图会以红线显示徒步段，并标出红色起点与终点；蓝色虚线为火车、公交或接驳，不可替代 GPX 导航。</p>
+          <p>点击 D1–D13，手绘总路线图会自动放大到当天区域：白边红线为徒步段，绿色是起点，红色是终点；虚线表示火车、公交或接驳。</p>
         </div>
         <div class="mode-switch" role="group" aria-label="路线版本">
           <button class="active" data-mode="classic" type="button"><strong>精华版</strong><span>≈85 km</span></button>
@@ -79,23 +76,25 @@
       </div>
 
       <div class="itinerary-layout">
-        <aside class="map-shell" aria-label="每日路线地图">
-          <div class="map-toolbar">
-            <div>
-              <span class="map-day" id="mapDay">D3</span>
-              <strong id="mapTitle">Flégère → Argentière</strong>
-            </div>
-            <button id="resetMap" class="map-reset" type="button">查看全程</button>
+        <section class="route-explorer" aria-label="每日手绘路线图">
+          <div class="route-day-tabs" id="routeDayTabs" role="tablist" aria-label="选择路线日期"></div>
+          <div class="route-stage">
+            <button id="resetMap" class="route-all-button" type="button">看全程</button>
+            <svg id="routeMapSvg" class="route-map-svg" viewBox="115 310 380 365" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="routeMapTitle routeMapDesc">
+              <title id="routeMapTitle">D3 Flégère 到 Argentière 手绘路线图</title>
+              <desc id="routeMapDesc">在环勃朗峰手绘总图上放大当天区域，并以红线、起点、终点和途经点标记路线。</desc>
+              <image href="assets/tmb-route-overview.png" x="0" y="0" width="1080" height="1182"></image>
+              <g id="routeOverlay" aria-hidden="true"></g>
+            </svg>
           </div>
-          <div id="map" role="img" aria-label="交互式环勃朗峰路线地图"></div>
-          <div class="map-legend">
-            <span><i class="line-red"></i>徒步</span>
-            <span><i class="line-blue"></i>交通</span>
-            <span><i class="dot-red"></i>当日起终点</span>
+          <div class="route-caption">
+            <div><span class="map-day" id="mapDay">D3</span><div><strong id="mapTitle">Flégère → Lac Blanc → Argentière</strong><p id="mapSubtitle">白湖与切塞里湖 · 明信片日</p></div></div>
+            <dl id="mapMetrics"><div><dt>11–14 km</dt><dd>距离</dd></div><div><dt>+650 m</dt><dd>爬升</dd></div><div><dt>5–6h</dt><dd>用时</dd></div></dl>
           </div>
-          <p class="map-note">地图为路线规划示意。进山前请下载官方/可靠 GPX 与离线等高线地图，并按当日封路、积雪和天气调整。</p>
-        </aside>
-        <div>
+          <div class="map-legend"><span><i class="line-red"></i>徒步路线</span><span><i class="line-yellow"></i>交通 / 缆车</span><span><i class="start-dot"></i>起点</span><span><i class="dot-red"></i>终点</span></div>
+          <p class="map-note">这是按照总路线图制作的逐日示意，不代替 GPX 导航。进山前仍须下载离线等高线地图，并按封路、积雪和天气调整。</p>
+        </section>
+        <div class="itinerary-list-wrap">
           <div class="timeline-tools">
             <button class="filter-chip active" data-filter="all" type="button">全部 13 天</button>
             <button class="filter-chip" data-filter="hike" type="button">徒步日</button>
@@ -226,7 +225,6 @@
     <small>最后核对：2026-11-07 · 地图 © OpenStreetMap contributors</small>
   </footer>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="assets/app.js"></script>
 </body>
 </html>

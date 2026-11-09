@@ -205,81 +205,272 @@ renderDays();
 renderStays();
 renderTransport();
 
-let map;
-let layers = [];
-const allPoints = days.flatMap(d => [...d.hike, ...d.transit]);
+const routeViews = {
+  ALL: { viewBox: "0 0 620 1182", preserve: "xMidYMid meet", segments: [] },
+  D1: {
+    viewBox: "80 35 455 610",
+    segments: [
+      { type: "transit", points: [[275,100],[250,160],[205,235],[150,315],[95,385],[130,450],[175,520],[210,580]] },
+      { type: "rest", points: [[210,580],[222,555],[245,525]] }
+    ],
+    start: { x: 275, y: 100, name: "日内瓦机场", dx: 18, dy: -16 },
+    end: { x: 245, y: 525, name: "Mer de Glace", dx: 18, dy: -16 },
+    pois: [{ x: 210, y: 580, label: "霞慕尼", dx: 18, dy: 17 }]
+  },
+  D2: {
+    viewBox: "130 300 320 400",
+    segments: [{ type: "transit", points: [[210,580],[230,555],[260,535],[285,515],[310,500]] }],
+    start: { x: 210, y: 580, name: "霞慕尼", dx: 18, dy: 17 },
+    end: { x: 310, y: 500, name: "南针峰 3,842 m", dx: 18, dy: -18 },
+    pois: []
+  },
+  D3: {
+    viewBox: "115 250 380 475",
+    segments: [{ type: "hike", points: [[320,435],[296,462],[270,485],[225,520],[237,497],[270,440],[310,420],[355,400]] }],
+    start: { x: 320, y: 435, name: "Flégère 缆车站", dx: 18, dy: 17 },
+    end: { x: 355, y: 400, name: "Argentière", dx: 18, dy: -18 },
+    pois: [
+      { x: 225, y: 520, label: "Lac Blanc 2,352 m", dx: 18, dy: -16 },
+      { x: 270, y: 440, label: "Lacs des Chéserys", dx: -18, dy: -20 }
+    ]
+  },
+  D4: {
+    viewBox: "270 190 320 400",
+    segments: [
+      { type: "transit", points: [[355,400],[390,349]] },
+      { type: "hike", points: [[390,349],[415,347],[422,325],[425,290]] }
+    ],
+    start: { x: 390, y: 349, name: "Le Tour", dx: -18, dy: 18 },
+    end: { x: 425, y: 290, name: "Trient", dx: 18, dy: -17 },
+    pois: [{ x: 415, y: 347, label: "Col de Balme 2,190 m", dx: 18, dy: 18 }]
+  },
+  D5: {
+    viewBox: "240 120 380 475",
+    segments: [
+      { type: "transit", points: [[425,290],[455,240],[476,191],[495,238],[518,286],[535,402]] },
+      { type: "hike", points: [[535,402],[530,416],[520,430]] }
+    ],
+    start: { x: 425, y: 290, name: "Col de la Forclaz", dx: -18, dy: -18 },
+    end: { x: 520, y: 430, name: "Ferret", dx: -18, dy: 18 },
+    pois: [
+      { x: 476, y: 191, label: "Martigny", dx: 18, dy: -16 },
+      { x: 518, y: 286, label: "Orsières", dx: 18, dy: -16 },
+      { x: 535, y: 402, label: "La Fouly", dx: -18, dy: -18 }
+    ]
+  },
+  D6: {
+    viewBox: "300 330 320 400",
+    segments: [
+      { type: "hike", points: [[520,430],[512,450],[503,472],[490,505],[495,550]] },
+      { type: "transit", points: [[495,550],[500,580],[493,613]] }
+    ],
+    start: { x: 520, y: 430, name: "Ferret", dx: -18, dy: -18 },
+    end: { x: 495, y: 550, name: "Arnuva", dx: -18, dy: 18 },
+    pois: [
+      { x: 503, y: 472, label: "Grand Col Ferret 2,537 m", dx: -18, dy: -18 },
+      { x: 490, y: 505, label: "Rifugio Elena", dx: 18, dy: 17 }
+    ]
+  },
+  D7: {
+    viewBox: "300 400 320 400",
+    segments: [{ type: "rest", points: [[493,613],[510,590],[535,568],[510,590],[493,613]] }],
+    start: { x: 493, y: 613, name: "Courmayeur", dx: -18, dy: -18 },
+    end: { x: 535, y: 568, name: "Morgex 酒庄", dx: -18, dy: 18 },
+    pois: [{ x: 505, y: 600, label: "休整 · 洗衣 · 老城", dx: 18, dy: 20 }]
+  },
+  D8: {
+    viewBox: "240 540 380 475",
+    segments: [
+      { type: "transit", points: [[493,613],[505,650],[515,681]] },
+      { type: "hike", points: [[515,681],[495,700],[482,726],[460,755],[438,785],[410,830],[385,878]] }
+    ],
+    start: { x: 515, y: 681, name: "La Visaille", dx: -18, dy: -18 },
+    end: { x: 385, y: 878, name: "Refuge des Mottets", dx: 18, dy: 18 },
+    pois: [
+      { x: 495, y: 700, label: "Lac Combal", dx: -18, dy: 18 },
+      { x: 482, y: 726, label: "Rifugio Elisabetta", dx: 18, dy: -16 },
+      { x: 438, y: 785, label: "Col de la Seigne 2,516 m", dx: -18, dy: -18 }
+    ]
+  },
+  D9: {
+    viewBox: "230 735 300 375",
+    segments: [{ type: "hike", points: [[385,878],[370,900],[355,918],[339,934]] }],
+    start: { x: 385, y: 878, name: "Mottets", dx: -18, dy: -18 },
+    end: { x: 339, y: 934, name: "Les Chapieux", dx: -18, dy: 18 },
+    pois: [{ x: 360, y: 913, label: "Vallée des Glaciers", dx: 18, dy: -18 }]
+  },
+  D10: {
+    viewBox: "30 650 400 500",
+    segments: [{ type: "hike", points: [[339,934],[300,944],[260,940],[220,920],[185,890],[152,850],[125,825],[110,810],[98,800]] }],
+    start: { x: 339, y: 934, name: "Les Chapieux", dx: -18, dy: 18 },
+    end: { x: 98, y: 800, name: "Les Contamines", dx: 18, dy: 18 },
+    pois: [
+      { x: 152, y: 850, label: "Croix du Bonhomme 2,433 m", dx: 18, dy: -18 },
+      { x: 125, y: 825, label: "Col du Bonhomme", dx: -18, dy: -18 }
+    ]
+  },
+  D11: {
+    viewBox: "0 330 420 525",
+    segments: [{ type: "transit", points: [[98,800],[82,730],[65,650],[50,520],[40,385]] }],
+    start: { x: 98, y: 800, name: "Les Contamines", dx: 18, dy: -18 },
+    end: { x: 40, y: 385, name: "Annecy", dx: 18, dy: 18 },
+    pois: [{ x: 80, y: 700, label: "Saint-Gervais · TER", dx: 18, dy: -18 }]
+  },
+  D12: {
+    viewBox: "0 25 360 450",
+    segments: [{ type: "transit", points: [[40,385],[80,335],[130,285],[185,230],[225,170],[275,100]] }],
+    start: { x: 40, y: 385, name: "Annecy", dx: 18, dy: 18 },
+    end: { x: 275, y: 100, name: "日内瓦机场", dx: -18, dy: 18 },
+    pois: [{ x: 175, y: 240, label: "FlixBus", dx: 18, dy: -18 }]
+  },
+  D13: {
+    viewBox: "150 0 300 375",
+    segments: [{ type: "transit", points: [[250,125],[263,112],[275,100]] }],
+    start: { x: 250, y: 125, name: "Nash Airport Hotel", dx: -18, dy: 18 },
+    end: { x: 275, y: 100, name: "日内瓦机场", dx: 18, dy: -18 },
+    pois: []
+  }
+};
 
-function clearLayers() {
-  layers.forEach(layer => layer.remove());
-  layers = [];
+const routeTabColors = {
+  D1: "#e8b416", D2: "#31856b", D3: "#df3040", D4: "#df3040", D5: "#e8b416",
+  D6: "#df3040", D7: "#31856b", D8: "#df3040", D9: "#df3040", D10: "#df3040",
+  D11: "#31856b", D12: "#e8b416", D13: "#e8b416"
+};
+
+const svgNS = "http://www.w3.org/2000/svg";
+
+function svgNode(name, attributes = {}) {
+  const node = document.createElementNS(svgNS, name);
+  Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
+  return node;
 }
 
-function routeMarker(latlng, label, text) {
-  const icon = L.divIcon({ className: "map-pin", html: label, iconSize: [26, 26] });
-  const marker = L.marker(latlng, { icon }).bindTooltip(text, { direction: "top", offset: [0, -12] });
-  marker.addTo(map); layers.push(marker);
+function textWidth(text) {
+  return Math.min(132, Math.max(38, Array.from(text).reduce((sum, char) => sum + (/^[\x00-\x7F]$/.test(char) ? 4.6 : 8.5), 12)));
+}
+
+function addMapLabel(parent, point, text, kind = "poi") {
+  const width = textWidth(text);
+  const dx = point.dx ?? 18;
+  const dy = point.dy ?? -16;
+  const x = dx < 0 ? point.x + dx - width : point.x + dx;
+  const y = point.y + dy - 9;
+  const rect = svgNode("rect", { x, y, width, height: 18, rx: 4, class: `route-label-rect ${kind}` });
+  const label = svgNode("text", { x: x + 6, y: y + 9, class: `route-label-text ${kind === "poi" ? "" : "inverse"}`.trim() });
+  label.textContent = text;
+  parent.append(rect, label);
+}
+
+function addEndpoint(parent, point, kind) {
+  const group = svgNode("g", { class: `route-marker ${kind}` });
+  group.append(
+    svgNode("circle", { cx: point.x, cy: point.y, r: 9.5, class: "route-marker-ring" }),
+    svgNode("circle", { cx: point.x, cy: point.y, r: 8, class: `route-marker-${kind}` })
+  );
+  const glyph = svgNode("text", { x: point.x, y: point.y + 0.5, class: "route-marker-text" });
+  glyph.textContent = kind === "start" ? "起" : "终";
+  group.append(glyph);
+  parent.append(group);
+  addMapLabel(parent, point, point.name, kind);
+}
+
+function drawRouteView(view) {
+  const overlay = $("#routeOverlay");
+  overlay.replaceChildren();
+  view.segments.forEach((segment) => {
+    const points = segment.points.map(point => point.join(",")).join(" ");
+    const casingClass = segment.type === "transit" ? "route-line-casing transit" : "route-line-casing";
+    overlay.append(svgNode("polyline", { points, class: casingClass }));
+    overlay.append(svgNode("polyline", { points, class: `route-line-${segment.type === "hike" ? "main" : segment.type}` }));
+  });
+  (view.pois || []).forEach((poi) => {
+    overlay.append(svgNode("circle", { cx: poi.x, cy: poi.y, r: 5, class: "route-poi-dot" }));
+    addMapLabel(overlay, poi, poi.label);
+  });
+  if (view.start) addEndpoint(overlay, view.start, "start");
+  if (view.end) addEndpoint(overlay, view.end, "end");
+}
+
+function renderRouteTabs() {
+  const items = [{ id: "ALL", label: "全程" }, ...days.map(day => ({ id: day.id, label: day.id }))];
+  $("#routeDayTabs").innerHTML = items.map(item => `
+    <button class="route-day-tab" type="button" role="tab" data-day="${item.id}" aria-selected="false" style="--day-color:${routeTabColors[item.id] || "#93a2a7"}">${item.label}</button>
+  `).join("");
+}
+
+function selectDayCard(dayId) {
+  $$(".day-card").forEach(card => {
+    const selected = card.dataset.day === dayId;
+    card.classList.toggle("selected", selected);
+    $(".day-card-button", card).setAttribute("aria-expanded", selected);
+  });
 }
 
 function showDay(dayId) {
-  const day = days.find(d => d.id === dayId);
-  if (!day || !map) return;
-  clearLayers();
-  const visiblePoints = [];
-  if (day.transit.length > 1) {
-    const transitLine = L.polyline(day.transit, { color: "#2f6f98", weight: 4, opacity: .75, dashArray: "8 9", lineCap: "round" }).addTo(map);
-    layers.push(transitLine); visiblePoints.push(...day.transit);
+  const view = routeViews[dayId];
+  if (!view) return;
+  const day = days.find(item => item.id === dayId);
+  const svg = $("#routeMapSvg");
+  svg.classList.add("switching");
+  svg.setAttribute("viewBox", view.viewBox);
+  svg.setAttribute("preserveAspectRatio", view.preserve || "xMidYMid slice");
+  drawRouteView(view);
+
+  $$(".route-day-tab").forEach(tab => {
+    const active = tab.dataset.day === dayId;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", active);
+    tab.tabIndex = active ? 0 : -1;
+  });
+
+  if (day) {
+    $("#mapDay").textContent = day.id;
+    $("#mapTitle").textContent = day.title;
+    $("#mapSubtitle").textContent = `${day.short} · ${day.country}`;
+    $("#mapMetrics").innerHTML = `<div><dt>${day.distance}</dt><dd>距离</dd></div><div><dt>${day.gain}</dt><dd>爬升</dd></div><div><dt>${day.duration}</dt><dd>用时</dd></div>`;
+    $("#routeMapTitle").textContent = `${day.id} ${day.title} 手绘路线图`;
+    $("#routeMapDesc").textContent = `在环勃朗峰手绘底图上，以路线、起点、终点和途经点显示 ${day.id} 当天行程。`;
+  } else {
+    $("#mapDay").textContent = "ALL";
+    $("#mapTitle").textContent = "TMB 2027 · 13 天全程总览";
+    $("#mapSubtitle").textContent = "点击上方 D1–D13，放大查看当天走路路线";
+    $("#mapMetrics").innerHTML = "<div><dt>≈85 km</dt><dd>徒步</dd></div><div><dt>3国</dt><dd>法国 · 瑞士 · 意大利</dd></div><div><dt>13天</dt><dd>完整行程</dd></div>";
+    $("#routeMapTitle").textContent = "TMB 2027 十三天全程手绘路线图";
+    $("#routeMapDesc").textContent = "法国、瑞士与意大利的十三天全程路线总览。";
   }
-  if (day.hike.length > 1) {
-    const casing = L.polyline(day.hike, { color: "#ffffff", weight: 8, opacity: .9, lineCap: "round", lineJoin: "round" }).addTo(map);
-    const hikeLine = L.polyline(day.hike, { color: "#db3d36", weight: 5, opacity: 1, lineCap: "round", lineJoin: "round" }).addTo(map);
-    layers.push(casing, hikeLine); visiblePoints.push(...day.hike);
-  }
-  routeMarker(day.start, "起", `${day.id} 起点`);
-  routeMarker(day.end, "终", `${day.id} 终点`);
-  visiblePoints.push(day.start, day.end);
-  map.fitBounds(visiblePoints, { padding: [42, 42], maxZoom: 12 });
-  $("#mapDay").textContent = day.id;
-  $("#mapTitle").textContent = day.title;
+  requestAnimationFrame(() => svg.classList.remove("switching"));
 }
 
-function initMap() {
-  if (!window.L) {
-    $("#map").innerHTML = "<p style='padding:30px'>地图资源加载失败。每日文字路线仍可使用；请检查网络后刷新。</p>";
-    return;
-  }
-  map = L.map("map", { zoomControl: false, scrollWheelZoom: false }).setView([45.88, 6.88], 9);
-  L.control.zoom({ position: "bottomright" }).addTo(map);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 15,
-    attribution: "&copy; OpenStreetMap"
-  }).addTo(map);
-  showDay("D3");
-}
-
-initMap();
+renderRouteTabs();
+showDay("D3");
 
 $("#dayList").addEventListener("click", (event) => {
   const button = event.target.closest(".day-card-button");
   if (!button) return;
   const card = button.closest(".day-card");
-  $$(".day-card").forEach(c => {
-    const selected = c === card;
-    c.classList.toggle("selected", selected);
-    $(".day-card-button", c).setAttribute("aria-expanded", selected);
-  });
+  selectDayCard(card.dataset.day);
   showDay(card.dataset.day);
-  if (window.innerWidth < 1080) $(".map-shell").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (window.innerWidth < 1080) $(".route-explorer").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
-$("#resetMap").addEventListener("click", () => {
-  if (!map) return;
-  clearLayers();
-  const full = L.polyline(days.filter(d => d.hike.length > 1).flatMap(d => d.hike), { color: "#db3d36", weight: 4, opacity: .85 }).addTo(map);
-  layers.push(full);
-  map.fitBounds(allPoints, { padding: [25, 25] });
-  $("#mapDay").textContent = "ALL";
-  $("#mapTitle").textContent = "13 天全程概览";
+$("#routeDayTabs").addEventListener("click", (event) => {
+  const tab = event.target.closest(".route-day-tab");
+  if (!tab) return;
+  showDay(tab.dataset.day);
+  if (tab.dataset.day !== "ALL") selectDayCard(tab.dataset.day);
 });
+
+$("#routeDayTabs").addEventListener("keydown", (event) => {
+  if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+  const tabs = $$(".route-day-tab");
+  const current = tabs.indexOf(document.activeElement);
+  const next = (current + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+  tabs[next].focus();
+  tabs[next].click();
+});
+
+$("#resetMap").addEventListener("click", () => showDay("ALL"));
 
 function activateTab(tabId, updateHash = true) {
   $$(".tab-nav [role=tab]").forEach(tab => {
@@ -293,7 +484,6 @@ function activateTab(tabId, updateHash = true) {
     panel.classList.toggle("active", active);
   });
   if (updateHash) history.replaceState(null, "", `#${tabId}`);
-  if (tabId === "itinerary" && map) setTimeout(() => map.invalidateSize(), 50);
 }
 
 $(".tab-nav").addEventListener("click", (event) => {
@@ -348,4 +538,5 @@ $("#downloadCsv").addEventListener("click", () => {
 });
 
 const initialTab = location.hash.slice(1);
-if ($(`#${initialTab}.tab-panel`)) activateTab(initialTab, false);
+const initialPanel = initialTab ? document.getElementById(initialTab) : null;
+if (initialPanel?.classList.contains("tab-panel")) activateTab(initialTab, false);
