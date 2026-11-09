@@ -1250,18 +1250,22 @@ function renderSummary(day){
     <div style="margin-top:6px"><a href="#day-${D.d}" data-jump="${D.d}">看 D${D.d} 完整安排</a></div>`;
 }
 
-let suppressIO = 0;
 function setActive(day, opts={}){
   active = day;
   chipsEl.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed", String(+c.dataset.day===day)));
   const chip = chipsEl.querySelector(`.chip[data-day="${day}"]`);
   if(chip){ const r=chip.offsetLeft - chipsEl.clientWidth/2 + chip.clientWidth/2; chipsEl.scrollTo({left:r,behavior:reduce?"auto":"smooth"}); }
-  document.querySelectorAll(".day").forEach(c=>c.classList.toggle("active", +c.dataset.d===day));
+  document.querySelectorAll(".day").forEach(c=>{
+    const selected=+c.dataset.d===day;
+    c.hidden=day>0 && !selected;
+    c.classList.toggle("active",selected);
+  });
+  daysEl.setAttribute("aria-label",day>0?`D${day} 当日完整行程`:"全程 13 天行程");
+  requestAnimationFrame(()=>document.querySelectorAll(".day:not([hidden]) .profile").forEach(renderProfile));
   drawOverlay(day);
   animateTo(targetVB(day));
   renderSummary(day);
   if(opts.scrollCard && day>0 && window.innerWidth>960){
-    suppressIO = Date.now()+1200;
     document.getElementById("day-"+day).scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
   } else if(opts.scrollCard && window.innerWidth<=960){
     const r=frame.getBoundingClientRect();
@@ -1355,7 +1359,7 @@ function showTab(name){
   if(!TABS.includes(name)) name="trip";
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", String(t.dataset.tab===name)));
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on", p.id==="p-"+name));
-  if(name==="trip"){ requestAnimationFrame(()=>{ mapReady=true; drawOverlay(active); setVB(targetVB(active)); document.querySelectorAll(".profile").forEach(renderProfile); }); }
+  if(name==="trip"){ requestAnimationFrame(()=>{ mapReady=true; drawOverlay(active); setVB(targetVB(active)); document.querySelectorAll(".day:not([hidden]) .profile").forEach(renderProfile); }); }
 }
 let firstRoute=true;
 function route(){
@@ -1388,22 +1392,13 @@ document.addEventListener("click",e=>{
   const sm=e.target.closest("[data-showmap]");
   if(sm){ const d=+sm.dataset.showmap; setActive(d); document.querySelector(".mappane").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}); return; }
   const j=e.target.closest("[data-jump]");
-  if(j){ e.preventDefault(); suppressIO=Date.now()+1200; document.getElementById("day-"+j.dataset.jump).scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}); return; }
+  if(j){ e.preventDefault(); document.getElementById("day-"+j.dataset.jump).scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}); return; }
 });
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",e=>{ e.preventDefault(); const n=t.dataset.tab; try{history.replaceState(null,"","#"+n);}catch(err){} showTab(n); window.scrollTo({top:0}); }));
 document.getElementById("cv-amt").addEventListener("input",conv);
 document.getElementById("cv-cur").addEventListener("change",conv);
 window.addEventListener("hashchange",route);
-let rt; window.addEventListener("resize",()=>{clearTimeout(rt); rt=setTimeout(()=>{ setVB(targetVB(active)); document.querySelectorAll(".profile").forEach(renderProfile); },150);});
-
-// Desktop: the day card crossing the upper third of the screen drives the map.
-if("IntersectionObserver" in window){
-  const io=new IntersectionObserver(entries=>{
-    if(window.innerWidth<=960 || Date.now()<suppressIO || window.scrollY<320) return;
-    entries.forEach(en=>{ if(en.isIntersecting){ const d=+en.target.dataset.d; if(d!==active) setActive(d); } });
-  },{rootMargin:"-30% 0px -65% 0px"});
-  document.querySelectorAll(".day").forEach(c=>io.observe(c));
-}
+let rt; window.addEventListener("resize",()=>{clearTimeout(rt); rt=setTimeout(()=>{ setVB(targetVB(active)); document.querySelectorAll(".day:not([hidden]) .profile").forEach(renderProfile); },150);});
 refreshBookingLinks();
 route();
 document.getElementById("printGuide").addEventListener("click",()=>window.print());
